@@ -62,16 +62,15 @@ function clone_or_update() {
 
 alias python=python3
 
-# Cleans up Docker images, volumes, and systemd journal logs, freeing up space.
+# Cleans up Docker images and systemd journal logs, freeing up space.
+# Never prune volumes here: on Docker 20.10, `docker volume prune` also removes named volumes
+# (postgres_data, redis_data) whenever their containers are stopped or gone.
 function cleanup() {
   echo "🧹 Cleaning up Docker images..."
   docker image prune -af
 
-  echo "🧹 Cleaning up Docker volumes..."
-  docker volume prune -f
-
   echo "🧹 Cleaning up systemd journal logs (older than 7 days)..."
-  journalctl --vacuum-time=7d
+  sudo journalctl --vacuum-time=7d
 
   echo "✅ Cleanup done at $(date)"
 }
